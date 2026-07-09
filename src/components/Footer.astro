@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+
+const SPEC_URL =
+  'https://github.com/oasp-dev/oasp-standard/blob/main/docs/oasp-v0-concept.md';
+const SCHEMAS_URL = 'https://schema.oasp.dev';
+const GITHUB_URL = 'https://github.com/oasp-dev/oasp-standard';
+---
+
+<footer style="border-top:1px solid var(--border); background:var(--bg-2);">
+  <div style="max-width:1224px; margin:0 auto; padding:56px 48px 40px;">
+    <div style="display:flex; justify-content:space-between; gap:48px; flex-wrap:wrap;">
+      <div style="max-width:320px;">
+        <div style="display:flex; align-items:center; gap:11px; margin-bottom:14px;">
+          <Logo fontSize={16} />
+        </div>
+        <p style="margin:0; font-size:13.5px; line-height:1.6; color:var(--fg-3);">
+          The Open Agent Session Protocol. A vendor-neutral open standard for agent
+          conversations that outlive their execution context.
+        </p>
+      </div>
+      <div style="display:flex; gap:56px; flex-wrap:wrap; font-size:13.5px;">
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <span
+            style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:3px;"
+            >Standard</span
+          >
+          <a href="/standard" class="hl" style="color:var(--fg-2);">Overview</a>
+          <a href="/standard" class="hl" style="color:var(--fg-2);">Resource model</a>
+          <a href="/standard" class="hl" style="color:var(--fg-2);">Interactions</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <span
+            style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:3px;"
+            >Identity</span
+          >
+          <a href="/identity-audit" class="hl" style="color:var(--fg-2);">Scopes</a>
+          <a href="/identity-audit" class="hl" style="color:var(--fg-2);">Claims contract</a>
+          <a href="/identity-audit" class="hl" style="color:var(--fg-2);">AuditEvent</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <span
+            style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:3px;"
+            >Conformance</span
+          >
+          <a href="/conformance" class="hl" style="color:var(--fg-2);">Levels</a>
+          <a href="/conformance" class="hl" style="color:var(--fg-2);">Conformance kit</a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <span
+            style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-3); margin-bottom:3px;"
+            >Resources</span
+          >
+          <a href={SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-2);"
+            >Spec <span style="color:var(--fg-3);">&#8599;</span></a
+          >
+          <a
+            href={SCHEMAS_URL}
+            target="_blank"
+            rel="noopener"
+            class="hl"
+            style="color:var(--fg-2);">Schemas <span style="color:var(--fg-3);">&#8599;</span></a
+          >
+          <a href={GITHUB_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-2);"
+            >GitHub <span style="color:var(--fg-3);">&#8599;</span></a
+          >
+        </div>
+      </div>
+    </div>
+    <div
+      style="display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; margin-top:46px; padding-top:22px; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3);"
+    >
+      <span
+        >Apache-2.0 &middot; Extracted from a production system &mdash; not designed in the
+        abstract.</span
+      >
+      <span>schema.oasp.dev &middot; v0.4 draft</span>
+    </div>
+  </div>
+</footer>

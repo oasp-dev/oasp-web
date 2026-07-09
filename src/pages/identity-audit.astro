@@ -1,0 +1,247 @@
+---
+import Base from '../layouts/Base.astro';
+
+const scopeRows = [
+  { name: 'tenant', values: ['acme'] },
+  { name: 'workspace', values: ['field-ops'] },
+  { name: 'user', values: ['alc'] },
+  { name: 'group', values: ['dispatch', 'supervisors'] },
+  { name: 'role', values: ['operator'] },
+];
+
+const principalCode = `
+<div><span style="color:var(--accent);">Principal</span> <span style="color:var(--fg-3);">{</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:  <span style="color:var(--fg-2);">"prn_9x4"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">sub</span>: <span style="color:var(--fg-2);">"user:alc"</span>, <span style="color:var(--fg-3);">// IdP-agnostic subject</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">scopes</span>: <span style="color:var(--fg-3);">{</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">tenant</span>:    <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"acme"</span><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">workspace</span>: <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"field-ops"</span><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">user</span>:      <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"alc"</span><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">group</span>:     <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"dispatch"</span>, <span style="color:var(--fg-2);">"supervisors"</span><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">role</span>:      <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"operator"</span><span style="color:var(--fg-3);">]</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">claims</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// OIDC-mappable</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">iss</span>:            <span style="color:var(--fg-2);">"https://idp.acme.example"</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">email_verified</span>: <span style="color:var(--accent);">true</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span></div>
+<div><span style="color:var(--fg-3);">}</span></div>`;
+
+const credentialCode = `
+<div><span style="color:var(--accent);">Credential</span> <span style="color:var(--fg-3);">{</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">principal</span>:  <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>, <span style="color:var(--fg-3);">// acting for the user</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">containment</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// cannot exceed</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">tenant</span>:    <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"acme"</span><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">workspace</span>: <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"field-ops"</span><span style="color:var(--fg-3);">]</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">expires</span>: <span style="color:var(--fg-2);">"2026-07-09T18:22:00Z"</span></div>
+<div><span style="color:var(--fg-3);">}</span></div>`;
+
+const auditCode = `
+<div><span style="color:var(--accent);">AuditEvent</span> <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// normative</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:         <span style="color:var(--fg-2);">"aud_04b9"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">ts</span>:         <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882Z"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">actor</span>:      <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">action</span>:     <span style="color:var(--fg-2);">"conversation.migrate"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">target</span>:     <span style="color:var(--fg-2);">"conv_7Q2f"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">session</span>:    <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">from</span>: <span style="color:var(--fg-2);">"sess_a"</span>, <span style="color:var(--fg);">to</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">result</span>:     <span style="color:var(--accent);">"ok"</span></div>
+<div><span style="color:var(--fg-3);">}</span></div>`;
+
+const codeBoxStyle =
+  "font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.8; background:var(--bg-3); border:1px solid var(--border); border-radius:12px; padding:22px 24px; color:var(--fg-2); overflow-x:auto;";
+
+const auditPills = ['actor', 'on-behalf-of', 'action', 'target', 'session lineage', 'timestamp'];
+---
+
+<Base title="OASP — Identity & Audit" active="identity-audit">
+  <section style="padding:56px 0 68px; border-bottom:1px solid var(--border);">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); margin-bottom:22px;">
+      <a href="/" class="hl" style="color:var(--fg-2);">Home</a>
+      <span style="color:var(--border-strong);">/</span>
+      <span style="color:var(--accent);">Identity &amp; Audit</span>
+    </div>
+    <div style="display:flex; gap:60px; flex-wrap:wrap; align-items:flex-end;">
+      <div style="flex:1 1 560px; min-width:400px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); margin-bottom:20px;">
+          // identity &amp; audit
+        </div>
+        <h1 style="margin:0; font-size:56px; line-height:1.02; letter-spacing:-0.026em; font-weight:700; color:var(--fg); max-width:15ch;">
+          Who did what, as whom, when.
+        </h1>
+        <p style="margin:26px 0 0; max-width:58ch; font-size:18px; line-height:1.62; color:var(--fg-2);">
+          OASP treats identity and audit as part of the protocol, not a layer bolted on top. Scopes
+          at every level, an IdP-agnostic Principal contract, on-behalf-of with scope-pinned
+          containment &mdash; and an audit trail that is a conformance requirement.
+        </p>
+      </div>
+      <div style="flex:0 0 auto; max-width:300px; border:1px solid var(--accent-line); border-radius:12px; background:var(--accent-dim); padding:22px 24px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin-bottom:10px;">
+          normative
+        </div>
+        <p style="margin:0; font-size:14.5px; line-height:1.55; color:var(--fg);">
+          Every conformant <span style="font-family:'IBM Plex Mono',monospace; font-size:13px;">Server</span> <span style="color:var(--fg);">MUST</span> emit <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent);">AuditEvent</span>s. Audit is not optional.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:72px 0 90px;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+      // scopes
+    </div>
+    <div style="display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+      <div style="flex:1 1 400px; min-width:340px;">
+        <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; line-height:1.12; color:var(--fg); max-width:16ch;">
+          Five scope dimensions. N at every level.
+        </h2>
+        <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+          A Principal is placed by five independent dimensions &mdash; and can hold many values in
+          each. Access composes across them; nothing is a single flat tenant id.
+        </p>
+        <p style="margin:18px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+          The model is a shape, not a schema for your IdP &mdash; you map your existing groups,
+          roles, and tenancy onto it.
+        </p>
+      </div>
+      <div style="flex:1 1 460px; min-width:380px; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:12px; background:var(--bg-2); overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:15px 22px; border-bottom:1px solid var(--border);">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2);">Principal scope</span>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">each dimension: 0..N values</span>
+        </div>
+        {
+          scopeRows.map((row, i) => (
+            <div
+              style={`display:flex; align-items:center; gap:16px; padding:16px 22px;${i < scopeRows.length - 1 ? ' border-bottom:1px solid var(--border);' : ''}`}
+            >
+              <span style="flex:0 0 96px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg);">
+                {row.name}
+              </span>
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent); border:1px solid var(--accent-line); border-radius:5px; padding:2px 6px;">
+                0..N
+              </span>
+              {row.values.length > 1 ? (
+                <span style="display:flex; gap:7px;">
+                  {row.values.map((v) => (
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2); background:var(--bg-3); border:1px solid var(--border); border-radius:6px; padding:3px 9px;">
+                      {v}
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2); background:var(--bg-3); border:1px solid var(--border); border-radius:6px; padding:3px 9px;">
+                  {row.values[0]}
+                </span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 90px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // claims contract
+      </div>
+      <div style="display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+        <div style="flex:1 1 400px; min-width:340px;">
+          <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; line-height:1.12; color:var(--fg); max-width:16ch;">
+            IdP-agnostic. OIDC-mappable.
+          </h2>
+          <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+            The Principal claims contract says what a Principal must assert &mdash; not where it came
+            from. A subject, its scopes, and a claims bag you populate from your identity provider.
+          </p>
+          <p style="margin:18px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+            OIDC is the common case and maps cleanly, but nothing in OASP is bound to it. Bring SAML,
+            an internal directory, or a machine-identity system &mdash; the contract is the same.
+          </p>
+        </div>
+        <div style="flex:1 1 440px; min-width:380px;">
+          <div style={codeBoxStyle} set:html={principalCode} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 90px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // on-behalf-of
+      </div>
+      <h2 style="margin:0 0 8px; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+        Agents act for people &mdash; inside a boundary.
+      </h2>
+      <p style="margin:0 0 34px; font-size:16px; line-height:1.6; color:var(--fg-2); max-width:60ch;">
+        When an agent acts on a user&rsquo;s behalf, it carries a Credential pinned to a scope it
+        cannot exceed. Delegation is explicit, bounded, and auditable.
+      </p>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; align-items:stretch;">
+        <div style="flex:1 1 460px; min-width:380px; position:relative; border:1px solid var(--accent-line); border-radius:14px; background:var(--accent-dim); padding:26px 28px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent);">containment &mdash; scope-pinned</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3); margin-top:5px;">tenant = acme &middot; workspace = field-ops</div>
+          <div style="display:flex; align-items:center; gap:16px; margin-top:24px; flex-wrap:wrap;">
+            <div style="border:1px solid var(--border-strong); border-radius:10px; background:var(--bg); padding:14px 16px; min-width:130px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3); margin-bottom:5px;">Principal</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);">prn_9x4</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3); margin-top:3px;">user:alc</div>
+            </div>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); text-align:center;">on-behalf-of<br /><span style="color:var(--fg-3);">&rarr;</span></span>
+            <div style="border:1px solid var(--accent-line); border-radius:10px; background:var(--bg); padding:14px 16px; min-width:130px;">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3); margin-bottom:5px;">Principal &middot; agent</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);">prn_agent_31</div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); margin-top:3px;">acts for alc</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; margin-top:22px; padding-top:18px; border-top:1px dashed var(--accent-line); flex-wrap:wrap;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--fg-3);">&#10007;</span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); text-decoration:line-through;">workspace = finance</span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2);">denied &mdash; exceeds containment</span>
+          </div>
+        </div>
+        <div style="flex:1 1 400px; min-width:340px;">
+          <div style={codeBoxStyle + ' height:100%;'} set:html={credentialCode} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 96px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // audit as conformance
+      </div>
+      <div style="display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+        <div style="flex:1 1 420px; min-width:360px;">
+          <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; line-height:1.12; color:var(--fg); max-width:17ch;">
+            The audit trail is part of the protocol.
+          </h2>
+          <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:52ch;">
+            In most systems, audit is a feature someone remembers to add. In OASP it is a conformance
+            requirement: a conformant Server <span style="color:var(--fg);">MUST</span> emit an <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent);">AuditEvent</span> for every consequential action.
+          </p>
+          <p style="margin:18px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:52ch;">
+            The result: &ldquo;what did the agent do, as whom, when&rdquo; is answerable by any
+            implementation that passes the kit &mdash; a property a regulated-sector evaluator can
+            rely on before choosing a vendor.
+          </p>
+          <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;">
+            {
+              auditPills.map((p) => (
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2); border:1px solid var(--border-strong); border-radius:999px; padding:6px 13px;">
+                  {p}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+        <div style="flex:1 1 420px; min-width:360px;">
+          <div style={codeBoxStyle} set:html={auditCode} />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

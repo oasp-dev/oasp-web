@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+
+type Level = {
+  badge: string;
+  title: string;
+  sub: string;
+  highlight: boolean;
+  items: string[];
+};
+
+const levels: Level[] = [
+  {
+    badge: 'L1',
+    title: 'Client',
+    sub: 'consumes OASP',
+    highlight: false,
+    items: [
+      'publish and send against a Conversation.',
+      'stream Events as they append.',
+      'follow a migration without dropping the thread.',
+      'present one continuous Conversation to the user.',
+    ],
+  },
+  {
+    badge: 'L2',
+    title: 'Server',
+    sub: 'hosts the protocol',
+    highlight: true,
+    items: [
+      'host Conversations and Sessions.',
+      'implement migrate and drain.',
+      'enforce scope-pinned identity and containment.',
+      '<span style="color:var(--fg);">MUST</span> emit AuditEvents for every consequential action.',
+    ],
+  },
+  {
+    badge: 'L3',
+    title: 'Adapter',
+    sub: 'bridges a runtime',
+    highlight: false,
+    items: [
+      'map a non-OASP runtime&rsquo;s native sessions to OASP Sessions.',
+      'translate native events into OASP Events.',
+      '<span style="color:var(--fg);">MUST</span> emit AuditEvents across the bridge.',
+      'expose migrate/drain where the runtime allows.',
+    ],
+  },
+];
+
+// Requirement matrix. Each cell is one of: 'MUST' | 'SHOULD' | '—'.
+type Cell = 'MUST' | 'SHOULD' | '—';
+type MatrixRow = { cap: string; client: Cell; server: Cell; adapter: Cell; highlight?: boolean };
+
+const matrix: MatrixRow[] = [
+  { cap: 'publish', client: 'MUST', server: 'MUST', adapter: '—' },
+  { cap: 'send', client: 'MUST', server: 'MUST', adapter: 'SHOULD' },
+  { cap: 'stream', client: 'MUST', server: 'MUST', adapter: 'SHOULD' },
+  { cap: 'follow migration', client: 'MUST', server: '—', adapter: '—' },
+  { cap: 'host Conversations/Sessions', client: '—', server: 'MUST', adapter: 'SHOULD' },
+  { cap: 'migrate', client: '—', server: 'MUST', adapter: 'SHOULD' },
+  { cap: 'drain', client: '—', server: 'MUST', adapter: 'SHOULD' },
+  { cap: 'emit AuditEvent', client: '—', server: 'MUST', adapter: 'MUST', highlight: true },
+  { cap: 'map native → Session', client: '—', server: '—', adapter: 'MUST' },
+];
+
+function cellStyle(v: Cell, highlight: boolean): string {
+  const border = highlight ? 'var(--accent-line)' : 'var(--border)';
+  let color = 'var(--fg-3)';
+  let weight = '';
+  if (v === 'MUST') {
+    color = 'var(--accent)';
+    weight = ' font-weight:600;';
+  } else if (v === 'SHOULD') {
+    color = 'var(--fg-2)';
+  }
+  const bg = highlight ? ' background:var(--accent-dim);' : '';
+  return `padding:14px 16px; border-top:1px solid ${border}; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:${color};${weight}${bg}`;
+}
+
+function capStyle(highlight: boolean): string {
+  if (highlight) {
+    return "padding:14px 20px; border-top:1px solid var(--accent-line); font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg); background:var(--accent-dim);";
+  }
+  return "padding:14px 20px; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg-2);";
+}
+
+const headStyle =
+  "padding:15px 16px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--fg-3); background:var(--bg-3);";
+---
+
+<Base title="OASP — Conformance" active="conformance">
+  <section style="padding:56px 0 64px; border-bottom:1px solid var(--border);">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); margin-bottom:22px;">
+      <a href="/" class="hl" style="color:var(--fg-2);">Home</a>
+      <span style="color:var(--border-strong);">/</span>
+      <span style="color:var(--accent);">Conformance</span>
+    </div>
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); margin-bottom:20px;">
+      // conformance
+    </div>
+    <h1 style="margin:0; font-size:54px; line-height:1.03; letter-spacing:-0.026em; font-weight:700; color:var(--fg); max-width:16ch;">
+      Three levels. One executable kit.
+    </h1>
+    <p style="margin:26px 0 0; max-width:62ch; font-size:18px; line-height:1.62; color:var(--fg-2);">
+      Conformance in OASP is something you prove, not something you assert. Pick the level that
+      matches what you&rsquo;re building, then run the kit against it &mdash; the same suite every
+      other implementation runs.
+    </p>
+  </section>
+
+  <section style="padding:64px 0 88px;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+      // the levels
+    </div>
+    <h2 style="margin:0 0 30px; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+      What each level requires
+    </h2>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+      {
+        levels.map((lvl) => (
+          <div
+            style={`border:1px solid ${lvl.highlight ? 'var(--accent-line)' : 'var(--border)'}; border-radius:14px; background:${lvl.highlight ? 'var(--accent-dim)' : 'var(--bg-2)'}; padding:28px 28px 30px;`}
+          >
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); border:1px solid var(--accent-line); border-radius:5px; padding:2px 7px;">
+                {lvl.badge}
+              </span>
+              <span style="font-size:19px; font-weight:700; color:var(--fg);">{lvl.title}</span>
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); margin-bottom:18px;">
+              {lvl.sub}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              {lvl.items.map((item) => (
+                <div style="display:flex; gap:10px;">
+                  <span style="color:var(--accent); flex:0 0 auto; margin-top:1px;">&#10003;</span>
+                  <span style="font-size:13.5px; line-height:1.5; color:var(--fg-2);" set:html={item} />
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section style="padding:0 0 88px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // requirement matrix
+      </div>
+      <h2 style="margin:0 0 30px; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+        Capability by level
+      </h2>
+      <div style="border:1px solid var(--border); border-radius:14px; background:var(--bg-2); overflow:hidden;">
+        <div style="display:grid; grid-template-columns:minmax(220px,1.8fr) repeat(3,1fr);">
+          <div style="padding:15px 20px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--fg-3); background:var(--bg-3);">
+            Capability
+          </div>
+          <div style={headStyle}>Client</div>
+          <div style={headStyle}>Server</div>
+          <div style={headStyle}>Adapter</div>
+          {
+            matrix.map((row) => (
+              <>
+                <div style={capStyle(!!row.highlight)}>{row.cap}</div>
+                <div style={cellStyle(row.client, !!row.highlight)} set:html={row.client === '—' ? '&mdash;' : row.client} />
+                <div style={cellStyle(row.server, !!row.highlight)} set:html={row.server === '—' ? '&mdash;' : row.server} />
+                <div style={cellStyle(row.adapter, !!row.highlight)} set:html={row.adapter === '—' ? '&mdash;' : row.adapter} />
+              </>
+            ))
+          }
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:22px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+        <span><span style="color:var(--accent); font-weight:600;">MUST</span> required</span>
+        <span><span style="color:var(--fg-2);">SHOULD</span> recommended</span>
+        <span><span style="color:var(--fg-3);">&mdash;</span> not applicable</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 96px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // conformance kit
+      </div>
+      <div style="display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+        <div style="flex:1 1 380px; min-width:320px;">
+          <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; line-height:1.12; color:var(--fg); max-width:15ch;">
+            Prove it by passing.
+          </h2>
+          <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+            The conformance kit is an executable test suite you point at your implementation. It
+            exercises every MUST for the level you claim and reports a signed result.
+          </p>
+          <p style="margin:18px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
+            A passing run is what earns a listing on Implementations &mdash; conformance is
+            demonstrated, not declared.
+          </p>
+          <a
+            href="/implementations"
+            class="hb-accent"
+            style="display:inline-flex; align-items:center; gap:9px; margin-top:26px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg); border:1px solid var(--border-strong); border-radius:8px; padding:12px 17px; background:var(--bg-2);"
+            ><span style="width:5px; height:5px; border-radius:50%; background:var(--accent);"></span
+            >Get listed <span style="color:var(--fg-3);">&rarr;</span></a
+          >
+        </div>
+        <div style="flex:1 1 440px; min-width:380px;">
+          <div style="border:1px solid var(--border); border-radius:12px; background:var(--bg-3); overflow:hidden;">
+            <div style="display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--border);">
+              <span style="width:10px; height:10px; border-radius:50%; background:var(--border-strong);"></span>
+              <span style="width:10px; height:10px; border-radius:50%; background:var(--border-strong);"></span>
+              <span style="width:10px; height:10px; border-radius:50%; background:var(--border-strong);"></span>
+              <span style="margin-left:8px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">conformance</span>
+            </div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.85; padding:20px 22px; color:var(--fg-2);">
+              <div><span style="color:var(--accent);">$</span> oasp-conformance run --target loom.example --level server</div>
+              <div style="height:10px;"></div>
+              <div style="color:var(--fg-3);">OASP Conformance Kit v0.4</div>
+              <div style="color:var(--fg-3);">target loom.example &middot; level Server (L2)</div>
+              <div style="height:10px;"></div>
+              <div><span style="color:var(--accent);">&#10003;</span> publish &middot; opens Conversation + first Session</div>
+              <div><span style="color:var(--accent);">&#10003;</span> send / stream &middot; Events append and replay in order</div>
+              <div><span style="color:var(--accent);">&#10003;</span> migrate &middot; lineage preserved across upgrade</div>
+              <div><span style="color:var(--accent);">&#10003;</span> drain &middot; in-flight work completes, no dropped state</div>
+              <div><span style="color:var(--accent);">&#10003;</span> AuditEvent &middot; emitted for every consequential action</div>
+              <div><span style="color:var(--accent);">&#10003;</span> identity &middot; scope-pinned containment enforced</div>
+              <div style="height:10px;"></div>
+              <div style="color:var(--fg);">42 checks &middot; 42 passed &middot; 0 failed</div>
+              <div><span style="color:var(--accent); font-weight:600;">RESULT&nbsp;&nbsp;PASS</span> <span style="color:var(--fg-2);">&mdash; Server (L2) conformant</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

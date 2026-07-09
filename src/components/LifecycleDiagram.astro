@@ -1,0 +1,186 @@
+---
+/**
+ * fig.1 — the conversation lifecycle diagram. One durable Conversation
+ * (the accent rail) riding a succession of disposable Sessions, with
+ * publish / migrate / drain markers. Ported from the design brief's
+ * LifecycleDiagram component. `compact` hides the legend and caption.
+ */
+interface Props {
+  showLegend?: boolean;
+  showCaption?: boolean;
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const showLegend = (Astro.props.showLegend ?? true) && !compact;
+const showCaption = (Astro.props.showCaption ?? true) && !compact;
+---
+
+<div style="width:100%; font-family:'Hanken Grotesk',system-ui,sans-serif; color:var(--fg);">
+  <div style="position:relative; width:100%; height:244px;">
+    <div
+      style="position:absolute; left:7%; top:10px; display:flex; align-items:center; gap:10px; white-space:nowrap;"
+    >
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent);"
+        >Conversation</span
+      >
+      <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);"
+        >conv_7Q2f</span
+      >
+      <span
+        style="font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent); border:1px solid var(--accent-line); border-radius:999px; padding:2px 8px;"
+        >durable &middot; under tension</span
+      >
+    </div>
+
+    <div
+      style="position:absolute; left:7%; right:6%; top:52px; height:3px; border-radius:2px; background:var(--accent);"
+    >
+    </div>
+    <div style="position:absolute; left:7%; top:45px; width:2px; height:17px; background:var(--accent-line);"></div>
+    <div
+      style="position:absolute; left:calc(94% - 2px); top:45px; width:2px; height:17px; background:var(--accent-line);"
+    >
+    </div>
+    <div
+      style="position:absolute; left:9%; top:49px; width:9px; height:9px; margin-left:-4px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--accent-dim);"
+    >
+    </div>
+
+    <div style="position:absolute; left:9%; top:57px; height:99px; border-left:1px dotted var(--accent-line);"></div>
+    <div style="position:absolute; left:44%; top:57px; height:99px; border-left:1px dotted var(--accent-line);"></div>
+
+    <div style="position:absolute; left:80%; top:40px; width:1px; height:164px; background:var(--accent-line);"></div>
+    <div
+      style="position:absolute; left:80%; top:23px; transform:translateX(-50%); font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent);"
+      >now</div
+    >
+
+    <div
+      style="position:absolute; left:9%; top:128px; transform:translateX(-2px); font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--fg-2);"
+      >publish &darr;</div
+    >
+    <div
+      style="position:absolute; left:44%; top:118px; transform:translateX(-50%); white-space:nowrap; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--accent);"
+      >migrate &middot; session upgrade</div
+    >
+    <div
+      style="position:absolute; left:44%; top:134px; transform:translateX(-50%); white-space:nowrap; font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--fg-3);"
+      >lineage preserved</div
+    >
+
+    <div style="position:absolute; left:30%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+    <div style="position:absolute; left:34%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+    <div style="position:absolute; left:38%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+    <div style="position:absolute; left:58%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+    <div style="position:absolute; left:62%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+    <div style="position:absolute; left:66%; top:151px; width:1.5px; height:8px; background:var(--fg-3);"></div>
+
+    <div
+      style="position:absolute; left:9%; width:33%; top:158px; height:46px; background:var(--bg-2); border:1px solid var(--border-strong); border-radius:7px;"
+    >
+    </div>
+    <div
+      style="position:absolute; left:calc(9% + 13px); top:167px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg);"
+      >sess_a</div
+    >
+    <div
+      style="position:absolute; left:calc(9% + 13px); top:184px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--fg-3);"
+      >runtime v1.2</div
+    >
+
+    <div style="position:absolute; left:42%; top:158px; width:0; height:46px; border-left:2px solid var(--border-strong);"></div>
+    <div style="position:absolute; left:42%; width:4%; top:180px; height:2px; background:var(--accent);"></div>
+    <div
+      style="position:absolute; left:46%; top:173px; transform:translateX(-7px); font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1; color:var(--accent);"
+      >&#9656;</div
+    >
+
+    <div
+      style="position:absolute; left:46%; width:34%; top:158px; height:46px; background:var(--bg-2); border:1px solid var(--accent-line); border-radius:7px; box-shadow:inset 3px 0 0 var(--accent);"
+    >
+    </div>
+    <div
+      style="position:absolute; left:calc(46% + 15px); top:167px; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg);"
+      >sess_b</div
+    >
+    <div
+      style="position:absolute; left:calc(46% + 15px); top:184px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--fg-3);"
+      >runtime v1.3 &middot; pinned</div
+    >
+
+    <div
+      style="position:absolute; left:80.6%; width:9.4%; top:158px; height:46px; background:transparent; border:1px dashed var(--border-strong); border-radius:7px;"
+    >
+    </div>
+    <div
+      style="position:absolute; left:calc(80.6% + 11px); top:175px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--fg-3);"
+      >sess_c</div
+    >
+
+    <div
+      style="position:absolute; left:25%; top:213px; transform:translateX(-50%); font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--fg-2);"
+      >drain sess_a</div
+    >
+    <div
+      style="position:absolute; left:63%; top:213px; transform:translateX(-50%); font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--fg-3);"
+      >upgradedFrom sess_a</div
+    >
+    <div
+      style="position:absolute; left:85.3%; top:213px; transform:translateX(-50%); white-space:nowrap; font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--fg-3);"
+      >portable across providers</div
+    >
+
+    <div style="position:absolute; left:7%; right:6%; top:232px; height:1px; background:var(--border);"></div>
+    <div
+      style="position:absolute; left:calc(94% - 40px); top:222px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--fg-3);"
+      >time &rarr;</div
+    >
+  </div>
+
+  {
+    showLegend && (
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px 20px; margin-top:20px; padding-top:16px; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-2);">
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <span style="width:16px; height:3px; background:var(--accent); border-radius:2px;" />
+          Conversation &mdash; durable
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <span style="width:15px; height:11px; background:var(--bg-2); border:1px solid var(--border-strong); border-radius:3px;" />
+          Session &mdash; disposable
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <span style="width:2px; height:12px; background:var(--fg-3);" />
+          Event &mdash; send / stream / tool-call
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:12px;">
+          <span style="color:var(--fg-3);">markers</span>
+          <span style="color:var(--fg-2);">publish</span>
+          <span style="color:var(--accent);">migrate</span>
+          <span style="color:var(--fg-2);">drain</span>
+        </span>
+      </div>
+    )
+  }
+
+  {
+    showCaption && (
+      <p style="margin:16px 0 0; max-width:840px; font-size:14.5px; line-height:1.7; color:var(--fg-2);">
+        One{' '}
+        <span style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:13px;">
+          Conversation
+        </span>
+        , published once, rides a succession of disposable{' '}
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);">
+          Sessions
+        </span>{' '}
+        &mdash; upgraded in place (
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent);">
+          migrate
+        </span>
+        ), retired cleanly (
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:13px;">drain</span>), even
+        across providers &mdash; with its full lineage and audit trail preserved throughout.
+      </p>
+    )
+  }
+</div>
