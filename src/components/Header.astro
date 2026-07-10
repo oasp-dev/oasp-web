@@ -38,9 +38,9 @@ const GITHUB_URL = 'https://github.com/oasp-dev/oasp-standard';
         {
           nav.map((item) =>
             active === item.key ? (
-              <a href={item.href} style="color:var(--accent);" set:html={item.label} />
+              <a href={item.href} style="color:var(--accent);">{item.label}</a>
             ) : (
-              <a href={item.href} class="hl" style="color:var(--fg-2);" set:html={item.label} />
+              <a href={item.href} class="hl" style="color:var(--fg-2);">{item.label}</a>
             )
           )
         }
