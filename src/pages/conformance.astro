@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 
+const SPEC_BASE = 'https://github.com/oasp-dev/oasp-standard/blob/main/docs/spec';
+const AUDIT_SPEC_URL = `${SPEC_BASE}/audit.md#auditevent-normative-minimum-shape`;
+const CONTAINMENT_SPEC_URL = `${SPEC_BASE}/scope-and-identity.md#on-behalf-of-and-scope-pinning-the-containment-rule`;
+const ADAPTER_SPEC_URL = `${SPEC_BASE}/adapters.md#preserve-vs-may-lose-normative`;
+const CONFORMANCE_PACKAGE_URL =
+  'https://github.com/oasp-dev/oasp-standard/blob/main/packages/conformance';
+
 type Level = {
   badge: string;
   title: string;
@@ -30,7 +37,7 @@ const levels: Level[] = [
     items: [
       'host Conversations and Sessions.',
       'implement migrate and drain.',
-      'enforce scope-pinned identity and containment.',
+      'honor scope-pinned identity and containment &mdash; a spec <span style="color:var(--fg);">MUST</span>, not yet covered by a negative-authorization check in the kit.',
       '<span style="color:var(--fg);">MUST</span> emit AuditEvents for every consequential action.',
     ],
   },
@@ -42,7 +49,7 @@ const levels: Level[] = [
     items: [
       'map a non-OASP runtime&rsquo;s native sessions to OASP Sessions.',
       'translate native events into OASP Events.',
-      '<span style="color:var(--fg);">MUST</span> emit AuditEvents across the bridge.',
+      '<span style="color:var(--fg);">MUST</span> stream events faithfully &mdash; the source a Server derives AuditEvents from, not an AuditEvent emitter itself.',
       'expose migrate/drain where the runtime allows.',
     ],
   },
@@ -60,7 +67,7 @@ const matrix: MatrixRow[] = [
   { cap: 'host Conversations/Sessions', client: '—', server: 'MUST', adapter: 'SHOULD' },
   { cap: 'migrate', client: '—', server: 'MUST', adapter: 'SHOULD' },
   { cap: 'drain', client: '—', server: 'MUST', adapter: 'SHOULD' },
-  { cap: 'emit AuditEvent', client: '—', server: 'MUST', adapter: 'MUST', highlight: true },
+  { cap: 'emit AuditEvent', client: '—', server: 'MUST', adapter: '—', highlight: true },
   { cap: 'map native → Session', client: '—', server: '—', adapter: 'MUST' },
 ];
 
@@ -178,6 +185,12 @@ const headStyle =
         <span><span style="color:var(--fg-2);">SHOULD</span> recommended</span>
         <span><span style="color:var(--fg-3);">&mdash;</span> not applicable</span>
       </div>
+      <div style="margin-top:8px; display:flex; gap:18px; flex-wrap:wrap; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+        <span>Backing spec:</span>
+        <a href={AUDIT_SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">audit.md</a>
+        <a href={CONTAINMENT_SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">scope-and-identity.md</a>
+        <a href={ADAPTER_SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">adapters.md</a>
+      </div>
     </div>
   </section>
 
@@ -192,12 +205,13 @@ const headStyle =
             Prove it by passing.
           </h2>
           <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
-            The conformance kit is an executable test suite you point at your implementation. It
-            exercises every MUST for the level you claim and reports a signed result.
+            The conformance kit is an executable test suite (<code style="font-family:'IBM Plex Mono',monospace;">@oasp/conformance</code>) you run against your implementation. It
+            exercises the MUSTs for the level you claim and reports pass/fail per check &mdash; a
+            distributable CLI and a signed, portable result format are planned, not shipped yet.
           </p>
           <p style="margin:18px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:50ch;">
-            A passing run is what earns a listing on Implementations &mdash; conformance is
-            demonstrated, not declared.
+            Once that ships, a passing run is what will earn a listing on Implementations &mdash;
+            conformance demonstrated, not declared.
           </p>
           <a
             href="/implementations"
@@ -216,22 +230,24 @@ const headStyle =
               <span style="margin-left:8px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">conformance</span>
             </div>
             <div style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.85; padding:20px 22px; color:var(--fg-2);">
-              <div><span style="color:var(--accent);">$</span> oasp-conformance run --target loom.example --level server</div>
+              <div><span style="color:var(--accent);">$</span> pnpm --filter @oasp/conformance test</div>
               <div style="height:10px;"></div>
-              <div style="color:var(--fg-3);">OASP Conformance Kit v0.4</div>
-              <div style="color:var(--fg-3);">target loom.example &middot; level Server (L2)</div>
+              <div style="color:var(--fg-3);">RUN  vitest &middot; reference server + mock provider, in-process</div>
+              <div style="color:var(--fg-3);">no network &middot; no live keys &middot; deterministic clock/seed</div>
               <div style="height:10px;"></div>
-              <div><span style="color:var(--accent);">&#10003;</span> publish &middot; opens Conversation + first Session</div>
-              <div><span style="color:var(--accent);">&#10003;</span> send / stream &middot; Events append and replay in order</div>
-              <div><span style="color:var(--accent);">&#10003;</span> migrate &middot; lineage preserved across upgrade</div>
-              <div><span style="color:var(--accent);">&#10003;</span> drain &middot; in-flight work completes, no dropped state</div>
-              <div><span style="color:var(--accent);">&#10003;</span> AuditEvent &middot; emitted for every consequential action</div>
-              <div><span style="color:var(--accent);">&#10003;</span> identity &middot; scope-pinned containment enforced</div>
+              <div><span style="color:var(--accent);">&#10003;</span> conformance/checks/server/run-server-checks.test.ts (8)</div>
+              <div><span style="color:var(--accent);">&#10003;</span> conformance/checks/audit/run-audit-checks.test.ts (6)</div>
+              <div><span style="color:var(--accent);">&#10003;</span> conformance/checks/adapter/run-adapter-checks.test.ts (2)</div>
+              <div><span style="color:var(--accent);">&#10003;</span> conformance/verify-self-report.test.ts (3)</div>
+              <div style="color:var(--fg-3);">&hellip; and the rest of the suite</div>
               <div style="height:10px;"></div>
-              <div style="color:var(--fg);">42 checks &middot; 42 passed &middot; 0 failed</div>
-              <div><span style="color:var(--accent); font-weight:600;">RESULT&nbsp;&nbsp;PASS</span> <span style="color:var(--fg-2);">&mdash; Server (L2) conformant</span></div>
+              <div style="color:var(--fg);">Test Files  all passed</div>
+              <div style="color:var(--fg);">Tests       all passed</div>
             </div>
           </div>
+          <p style="margin:10px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+            This is today&rsquo;s shape &mdash; <a href={CONFORMANCE_PACKAGE_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">@oasp/conformance</a> is a private, in-repo vitest suite (v0.0.0). No CLI, no remote target, no signing yet.
+          </p>
         </div>
       </div>
     </div>

@@ -266,17 +266,23 @@ const interactions = [
           <div>
             <span style="color:var(--accent);">AuditEvent</span>
             <span style="color:var(--fg-3);">&#123;</span>
-            <span style="color:var(--fg-3);">// normative &mdash; required to conform</span>
+            <span style="color:var(--fg-3);">// normative shape, docs/spec/audit.md</span>
           </div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">ts</span>: <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882Z"</span>,</div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">actor</span>: <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>, <span style="color:var(--fg-3);">// acting for the user</span></div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">action</span>: <span style="color:var(--fg-2);">"conversation.migrate"</span>,</div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">target</span>: <span style="color:var(--fg-2);">"conv_7Q2f"</span>,</div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">session</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">from</span>: <span style="color:var(--fg-2);">"sess_a"</span>, <span style="color:var(--fg);">to</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">&#125;</span>,</div>
-          <div style="padding-left:18px;"><span style="color:var(--fg);">result</span>: <span style="color:var(--accent);">"ok"</span></div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"aud_04b9"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">who</span>: <span style="color:var(--fg-3);">&#123;</span></div>
+          <div style="padding-left:36px;"><span style="color:var(--fg);">principal</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">kind</span>: <span style="color:var(--fg-2);">"agent"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"prn_agent_31"</span> <span style="color:var(--fg-3);">&#125;</span>,</div>
+          <div style="padding-left:36px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">kind</span>: <span style="color:var(--fg-2);">"user"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"prn_9x4"</span> <span style="color:var(--fg-3);">&#125;</span></div>
+          <div style="padding-left:18px;"><span style="color:var(--fg-3);">&#125;</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">what</span>: <span style="color:var(--fg-2);">"migrate"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">scope</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"workspace"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"field-ops"</span> <span style="color:var(--fg-3);">&#125;</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">when</span>: <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882+12:00"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">outcome</span>: <span style="color:var(--accent);">"success"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">refs</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">conversationId</span>: <span style="color:var(--fg-2);">"conv_7Q2f"</span>, <span style="color:var(--fg);">sessionId</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">&#125;</span></div>
           <div><span style="color:var(--fg-3);">&#125;</span></div>
         </div>
+        <p style="margin:10px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+          Field-accurate to <a href="https://github.com/oasp-dev/oasp-standard/blob/main/packages/schemas/src/resources/audit-event.ts" target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">audit-event.ts</a>
+        </p>
       </div>
     </div>
   </section>

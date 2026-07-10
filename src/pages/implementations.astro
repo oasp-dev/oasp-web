@@ -92,11 +92,11 @@ const steps = [
       </div>
       <div style="flex:0 1 340px; min-width:300px; border-left:1px solid var(--accent-line); background:var(--bg); padding:34px 34px;">
         <div style="display:flex; align-items:center; gap:9px; margin-bottom:20px;">
-          <span style="color:var(--accent);">&#10003;</span>
-          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);">Server (L2) &middot; conformant</span>
+          <span style="width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);">Server (L2) &middot; reference implementation</span>
         </div>
         <div style="display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:12.5px;">
-          <span style="color:var(--fg-3);">kit</span><span style="color:var(--fg-2);">v0.4 &middot; passing</span>
+          <span style="color:var(--fg-3);">conformance run</span><span style="color:var(--fg-3);">not yet published</span>
         </div>
         <div style="display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:12.5px;">
           <span style="color:var(--fg-3);">license</span><span style="color:var(--fg-2);">Apache-2.0</span>
@@ -105,10 +105,13 @@ const steps = [
           <span style="color:var(--fg-3);">role</span><span style="color:var(--fg-2);">server</span>
         </div>
         <div style="display:flex; justify-content:space-between; padding:11px 0; border-top:1px solid var(--border); font-family:'IBM Plex Mono',monospace; font-size:12.5px;">
-          <span style="color:var(--fg-3);">status</span><span style="color:var(--accent);">production</span>
+          <span style="color:var(--fg-3);">status</span><span style="color:var(--fg-2);">production use</span>
         </div>
       </div>
     </div>
+    <p style="margin:12px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+      &ldquo;Reference implementation&rdquo; describes Loom&rsquo;s role, not a kit-verified conformance result &mdash; see <a href="/conformance" class="hl" style="color:var(--fg-3);">Conformance</a> for what the kit checks today.
+    </p>
   </section>
 
   <section style="padding:0 0 84px;">
@@ -134,7 +137,7 @@ const steps = [
             Reference server. The production system OASP was extracted from.
           </p>
           <div style="display:flex; align-items:center; gap:7px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent);">
-            <span>&#10003;</span> conformant &middot; L2
+            <span style="width:5px; height:5px; border-radius:50%; background:var(--accent);"></span> reference &middot; targets L2
           </div>
         </div>
         {

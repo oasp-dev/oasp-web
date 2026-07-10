@@ -22,7 +22,7 @@ const rows: Row[] = [
     name: 'AgentDefinition',
     tag: 'definition',
     variant: 'plain',
-    fields: ['id', 'name', 'version', 'schema'],
+    fields: ['id', 'name', 'provider', 'model', 'tools', '…'],
     descHtml:
       'The versioned contract an agent is deployed from &mdash; its interface, tools, and behavior at a fixed version. Conversations pin to it.',
   },
@@ -30,9 +30,9 @@ const rows: Row[] = [
     name: 'Deployment',
     tag: 'runtime',
     variant: 'plain',
-    fields: ['id', 'agentDefinition', 'endpoint', 'status'],
+    fields: ['id', 'agentDefinitionId', 'provider', 'providerAgentId', 'environmentId', 'providerVersion', 'canonicalHash'],
     descHtml:
-      'A running instance of an AgentDefinition at some endpoint. Sessions are opened against a Deployment; multiple Deployments of different versions can coexist.',
+      'A running instance of an AgentDefinition materialized at a provider and environment. Sessions are opened against a Deployment; multiple Deployments of different versions can coexist.',
   },
   {
     name: 'Conversation',
@@ -40,7 +40,7 @@ const rows: Row[] = [
     tagAccent: true,
     variant: 'core',
     margin: '0 -22px',
-    fields: ['id', 'status', 'agent', 'sessions[]', 'principal'],
+    fields: ['id', 'scope', 'initiatingPrincipal', 'currentSessionId', 'pinnedAgentVersion', 'previousSessionIds'],
     descHtml:
       'The durable, user-facing thread. Published once, it persists across every Session it rides on and holds the reference to its session lineage and its Principal.',
   },
@@ -50,15 +50,15 @@ const rows: Row[] = [
     tagAccent: true,
     variant: 'core',
     margin: '8px -22px 0',
-    fields: ['id', 'conversation', 'runtime', 'state', 'upgradedFrom'],
+    fields: ['id', 'pinnedAgentVersion', 'resources', 'vaultIds'],
     descHtml:
-      'A disposable, provider-side execution context bound to one Deployment. Created by publish or migrate; retired by drain. Points back to the Session it upgraded from.',
+      'A disposable, provider-side execution context pinned to one agent version. Created by publish or migrate; retired by drain. It carries nothing forward from the Session before it &mdash; lineage lives on the Conversation instead.',
   },
   {
     name: 'Event',
     tag: 'runtime',
     variant: 'plain',
-    fields: ['id', 'session', 'type', 'seq', 'payload'],
+    fields: ['id', 'at', 'type', '…'],
     descHtml:
       'An append-only record on a Session &mdash; a send, a stream chunk, a tool-call. Sequenced per Session; the ordered log that reconstructs what happened.',
   },
@@ -66,7 +66,7 @@ const rows: Row[] = [
     name: 'Principal',
     tag: 'identity',
     variant: 'plain',
-    fields: ['id', 'sub', 'scopes', 'claims'],
+    fields: ['id', 'kind', 'identity', 'scopeMemberships', 'roles'],
     descHtml:
       'An identity acting in the system &mdash; user, agent, or service &mdash; placed by five scope dimensions and carrying an IdP-agnostic claims bag. <a href="/identity-audit" style="color:var(--accent);">Detailed on Identity &amp; Audit &rarr;</a>',
   },
@@ -74,9 +74,9 @@ const rows: Row[] = [
     name: 'Credential',
     tag: 'identity',
     variant: 'plain',
-    fields: ['principal', 'onBehalfOf', 'containment', 'expires'],
+    fields: ['id', 'provider', 'vaultId', 'mcpServerUrl', 'scope', 'onBehalfOf'],
     descHtml:
-      'A scoped, on-behalf-of grant with containment &mdash; the object that lets an agent Principal act for a user Principal, bounded to a scope it cannot exceed.',
+      'A scoped, vault-reference grant with containment &mdash; the object that&#8217;s matched to an MCP server by URL and resolved at session creation, bounded to a scope (and Principal) it cannot exceed.',
   },
   {
     name: 'AuditEvent',
@@ -84,9 +84,9 @@ const rows: Row[] = [
     tagAccent: true,
     variant: 'plain',
     borderBottom: true,
-    fields: ['id', 'ts', 'actor', 'action', 'target', 'session'],
+    fields: ['id', 'who', 'what', 'scope', 'when', 'outcome', 'refs'],
     descHtml:
-      'The normative record of a consequential action &mdash; who, as whom, what, when, and against which Session lineage. A conformant Server MUST emit these.',
+      'The normative record of a consequential action &mdash; who, as whom, what, when, the outcome, and which resources it touched. A conformant Server MUST emit these.',
   },
 ];
 
