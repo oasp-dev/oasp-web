@@ -1,0 +1,89 @@
+---
+import Logo from './Logo.astro';
+
+/**
+ * Sticky site header: wordmark, primary nav, external resource links, and
+ * the theme toggle. `active` matches one of the nav `key`s to highlight the
+ * current page in the accent color.
+ */
+interface Props {
+  active?: 'standard' | 'identity-audit' | 'conformance' | 'implementations' | null;
+}
+const { active = null } = Astro.props;
+
+const nav = [
+  { key: 'standard', label: 'The Standard', href: '/standard' },
+  { key: 'identity-audit', label: 'Identity & Audit', href: '/identity-audit' },
+  { key: 'conformance', label: 'Conformance', href: '/conformance' },
+  { key: 'implementations', label: 'Implementations', href: '/implementations' },
+];
+
+const SPEC_URL =
+  'https://github.com/oasp-dev/oasp-standard/blob/main/docs/oasp-v0-concept.md';
+const SCHEMAS_URL = 'https://schema.oasp.dev';
+const GITHUB_URL = 'https://github.com/oasp-dev/oasp-standard';
+---
+
+<header
+  style="position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid var(--border);"
+>
+  <div
+    style="max-width:1224px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:24px; padding:17px 48px;"
+  >
+    <div style="display:flex; align-items:center; gap:34px;">
+      <a href="/" style="display:flex; align-items:center; gap:11px; color:var(--fg);">
+        <Logo fontSize={17} tracked={true} />
+      </a>
+      <nav style="display:flex; align-items:center; gap:24px; font-size:14px;">
+        {
+          nav.map((item) =>
+            active === item.key ? (
+              <a href={item.href} style="color:var(--accent);" set:html={item.label} />
+            ) : (
+              <a href={item.href} class="hl" style="color:var(--fg-2);" set:html={item.label} />
+            )
+          )
+        }
+      </nav>
+    </div>
+    <div
+      style="display:flex; align-items:center; gap:18px; font-family:'IBM Plex Mono',monospace; font-size:13px;"
+    >
+      <a
+        href={SPEC_URL}
+        target="_blank"
+        rel="noopener"
+        class="hl"
+        style="color:var(--fg-2); display:inline-flex; align-items:center; gap:5px;"
+        >Spec <span style="color:var(--fg-3);">&#8599;</span></a
+      >
+      <a
+        href={SCHEMAS_URL}
+        target="_blank"
+        rel="noopener"
+        class="hl"
+        style="color:var(--fg-2); display:inline-flex; align-items:center; gap:5px;"
+        >Schemas <span style="color:var(--fg-3);">&#8599;</span></a
+      >
+      <a
+        href={GITHUB_URL}
+        target="_blank"
+        rel="noopener"
+        class="hb-accent"
+        style="color:var(--fg); display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border-strong); border-radius:7px; padding:7px 12px;"
+        >GitHub <span style="color:var(--fg-3);">&#8599;</span></a
+      >
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle color theme"
+        class="hb-accent-fg"
+        style="display:inline-flex; align-items:center; justify-content:center; cursor:pointer; width:32px; height:32px; color:var(--fg-2); background:transparent; border:1px solid var(--border-strong); border-radius:7px;"
+      >
+        <span
+          style="width:13px; height:13px; border-radius:50%; border:1px solid currentColor; background:linear-gradient(90deg, currentColor 0 50%, transparent 50% 100%);"
+        ></span>
+      </button>
+    </div>
+  </div>
+</header>

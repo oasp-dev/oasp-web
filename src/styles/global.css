@@ -1,0 +1,98 @@
+/*
+ * OASP site — global theme tokens and base styles.
+ *
+ * Ported verbatim from the design brief's CSS custom properties. The
+ * `--canvas` token only appears in the LifecycleDiagram's own stylesheet
+ * in the brief; it is included here so the diagram resolves it everywhere.
+ */
+:root {
+  --canvas: #050506;
+  --bg: #0e0e10;
+  --bg-2: #151518;
+  --bg-3: #1a1a1e;
+  --border: #26262b;
+  --border-strong: #34343b;
+  --fg: #ededee;
+  --fg-2: #a6a6ad;
+  --fg-3: #6e6e77;
+  --accent: #5cb17d;
+  --accent-2: #8fd0a6;
+  --accent-dim: rgba(92, 177, 125, 0.12);
+  --accent-line: rgba(92, 177, 125, 0.5);
+}
+
+:root[data-theme='light'] {
+  --canvas: #ececea;
+  --bg: #fbfbf9;
+  --bg-2: #f3f3f0;
+  --bg-3: #eeeeea;
+  --border: #e4e4df;
+  --border-strong: #d3d3cc;
+  --fg: #191a1b;
+  --fg-2: #565962;
+  --fg-3: #87888f;
+  --accent: #3c855a;
+  --accent-2: #2f6b48;
+  --accent-dim: rgba(60, 133, 90, 0.1);
+  --accent-line: rgba(60, 133, 90, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Hanken Grotesk', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-2);
+}
+
+::selection {
+  background: var(--accent-dim);
+}
+
+/*
+ * Hover utilities — the design brief used a non-standard `style-hover`
+ * attribute on inline-styled elements. Each class below reproduces one of
+ * those hover transitions. `!important` lets the hover state win over the
+ * element's inline resting color/border, which would otherwise take
+ * precedence over a class selector.
+ */
+.hl:hover {
+  color: var(--fg) !important;
+}
+
+.hl-accent:hover {
+  color: var(--accent) !important;
+}
+
+.hb-accent:hover {
+  border-color: var(--accent-line) !important;
+}
+
+.hb-strong:hover {
+  color: var(--fg) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.hb-accent-fg:hover {
+  color: var(--fg) !important;
+  border-color: var(--accent-line) !important;
+}

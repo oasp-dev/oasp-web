@@ -1,0 +1,378 @@
+---
+import Base from '../layouts/Base.astro';
+import LifecycleDiagram from '../components/LifecycleDiagram.astro';
+
+const SPEC_URL =
+  'https://github.com/oasp-dev/oasp-standard/blob/main/docs/oasp-v0-concept.md';
+const SCHEMAS_URL = 'https://schema.oasp.dev';
+
+const resources = [
+  {
+    name: 'AgentDefinition',
+    tag: 'definition',
+    desc: 'The versioned contract an agent is deployed from.',
+    core: false,
+  },
+  {
+    name: 'Deployment',
+    tag: 'runtime',
+    desc: 'A running instance of an AgentDefinition.',
+    core: false,
+  },
+  {
+    name: 'Conversation',
+    tag: 'core',
+    desc: 'The durable, user-facing thread. Outlives its sessions.',
+    core: true,
+  },
+  {
+    name: 'Session',
+    tag: 'core',
+    desc: 'A disposable, provider-side execution context.',
+    core: true,
+  },
+  {
+    name: 'Event',
+    tag: 'runtime',
+    desc: 'An append-only record on a Session: send, stream, tool-call.',
+    core: false,
+  },
+  {
+    name: 'Principal',
+    tag: 'identity',
+    desc: 'An identity acting in the system: user, agent, or service.',
+    core: false,
+  },
+  {
+    name: 'Credential',
+    tag: 'identity',
+    desc: 'A scoped, on-behalf-of grant with containment.',
+    core: false,
+  },
+  {
+    name: 'AuditEvent',
+    tag: 'audit',
+    desc: 'Normative record: what happened, as whom, when.',
+    core: true,
+  },
+];
+
+const interactions = [
+  { name: 'publish', desc: 'Open a Conversation on a Deployment.' },
+  { name: 'migrate', desc: 'Upgrade to a new Session; lineage preserved.' },
+  { name: 'drain', desc: 'Retire a Session; finish in-flight work.' },
+  { name: 'stream', desc: 'Read Events as they append.' },
+  { name: 'send', desc: 'Append an Event to the active Session.' },
+];
+---
+
+<Base title="OASP — A Conversation is not a Session.">
+  <section style="position:relative; overflow:hidden; padding:96px 0 82px;">
+    <div
+      aria-hidden="true"
+      style="position:absolute; top:0; right:-48px; bottom:0; width:42%; pointer-events:none; background-image:repeating-linear-gradient(0deg, transparent 0 23px, var(--border) 23px 24px); -webkit-mask-image:linear-gradient(90deg, transparent, #000 60%, #000); mask-image:linear-gradient(90deg, transparent, #000 60%, #000); opacity:0.7;"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      style="position:absolute; top:70px; bottom:44px; right:16%; width:1px; background:var(--border-strong); opacity:0.7;"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      style="position:absolute; top:70px; bottom:44px; right:28%; width:1px; background:var(--border-strong); opacity:0.7;"
+    >
+    </div>
+    <div
+      aria-hidden="true"
+      style="position:absolute; top:62px; right:16%; width:4px; height:4px; margin-right:-1.5px; border-radius:50%; background:var(--accent);"
+    >
+    </div>
+    <div style="position:relative; z-index:1; max-width:780px;">
+      <div
+        style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--fg-3); display:flex; align-items:center; gap:11px;"
+      >
+        <span style="width:6px; height:6px; border-radius:50%; background:var(--accent);"></span>Open
+        Agent Session Protocol &middot; v0.4 draft
+      </div>
+      <h1
+        style="margin:26px 0 0; font-size:76px; line-height:1.0; letter-spacing:-0.028em; font-weight:700; color:var(--fg); max-width:15ch;"
+      >
+        A Conversation is not a Session.
+      </h1>
+      <p style="margin:30px 0 0; max-width:60ch; font-size:19px; line-height:1.62; color:var(--fg-2);">
+        OASP is an open standard for agent conversations that outlive their execution context
+        &mdash; with first-class identity and audit. The durable, user-facing thread persists
+        across the disposable, provider-side sessions it rides on.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:38px;">
+        <a
+          href={SPEC_URL}
+          target="_blank"
+          rel="noopener"
+          class="hb-accent"
+          style="display:inline-flex; align-items:center; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg); background:var(--bg-2); border:1px solid var(--border-strong); border-radius:8px; padding:13px 18px;"
+          ><span style="width:5px; height:5px; border-radius:50%; background:var(--accent);"></span
+          >Read the spec <span style="color:var(--fg-3);">&#8599;</span></a
+        >
+        <a
+          href={SCHEMAS_URL}
+          target="_blank"
+          rel="noopener"
+          class="hb-strong"
+          style="display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg-2); border:1px solid var(--border); border-radius:8px; padding:13px 17px;"
+          >View schemas <span style="color:var(--fg-3);">&#8599;</span></a
+        >
+        <a
+          href="/standard"
+          class="hb-strong"
+          style="display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg-2); border:1px solid var(--border); border-radius:8px; padding:13px 17px;"
+          >The Standard <span style="color:var(--fg-3);">&rarr;</span></a
+        >
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px;">
+    <div style="border:1px solid var(--border); border-radius:16px; background:var(--bg-2); padding:40px 48px 44px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin-bottom:30px;">
+        <div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:14px;">
+            // the one idea
+          </div>
+          <h2 style="margin:0; font-size:27px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+            A durable thread, over disposable sessions
+          </h2>
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); white-space:nowrap;"
+          >fig.1 &mdash; conversation lifecycle</span
+        >
+      </div>
+      <LifecycleDiagram />
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+      // the problem
+    </div>
+    <div style="display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+      <div style="flex:1 1 480px; min-width:360px;">
+        <h2 style="margin:0; font-size:37px; font-weight:700; letter-spacing:-0.018em; line-height:1.08; color:var(--fg); max-width:16ch;">
+          Every serious agent app hand-builds this.
+        </h2>
+        <p style="margin:22px 0 0; font-size:17px; line-height:1.62; color:var(--fg-2); max-width:54ch;">
+          Durable threads over ephemeral runtimes; version pinning; clean cutovers; an audit trail
+          an auditor will actually accept. Teams reinvent it in-house, badly, every time. OASP
+          standardizes it &mdash; so the hard part is a spec you adopt, not a system you maintain.
+        </p>
+      </div>
+      <div style="flex:1 1 380px; min-width:320px;">
+        <div style="display:flex; align-items:baseline; gap:16px; padding:18px 0; border-top:1px solid var(--border);">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); flex:0 0 150px;">version pinning</span
+          ><span style="font-size:14px; line-height:1.5; color:var(--fg-2);">A Conversation stays on the agent version it started on.</span>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:18px 0; border-top:1px solid var(--border);">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); flex:0 0 150px;">session upgrade</span
+          ><span style="font-size:14px; line-height:1.5; color:var(--fg-2);">Move to a new runtime mid-thread, seamlessly, via migrate.</span>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:18px 0; border-top:1px solid var(--border);">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); flex:0 0 150px;">drain</span
+          ><span style="font-size:14px; line-height:1.5; color:var(--fg-2);">Retire a Session cleanly &mdash; finish in-flight work, no dropped state.</span>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:16px; padding:18px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--accent); flex:0 0 150px;">portability</span
+          ><span style="font-size:14px; line-height:1.5; color:var(--fg-2);">The same Conversation can ride Sessions on different providers.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px;">
+    <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+      // resource model
+    </div>
+    <h2 style="margin:0 0 8px; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+      Eight resources, at a glance
+    </h2>
+    <p style="margin:0 0 34px; font-size:16px; line-height:1.6; color:var(--fg-2); max-width:56ch;">
+      The whole protocol is a small, closed set of resources and the interactions between them.
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px;">
+      {
+        resources.map((r) => (
+          <div
+            style={`border:1px solid ${r.core ? 'var(--accent-line)' : 'var(--border)'}; border-radius:11px; padding:18px 18px 20px; background:${r.core ? 'var(--accent-dim)' : 'var(--bg-2)'};`}
+          >
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:11px;">
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; color:var(--fg);">
+                {r.name}
+              </span>
+              <span
+                style={`font-family:'IBM Plex Mono',monospace; font-size:10px; color:${r.core ? 'var(--accent)' : 'var(--fg-3)'};`}
+              >
+                {r.tag}
+              </span>
+            </div>
+            <p style="margin:0; font-size:13px; line-height:1.55; color:var(--fg-2);">{r.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div style="margin-top:26px; border:1px solid var(--border); border-radius:12px; background:var(--bg-2); padding:24px 26px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; color:var(--fg-3); text-transform:uppercase; margin-bottom:18px;">
+        interactions
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:22px;">
+        {
+          interactions.map((it) => (
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent); margin-bottom:7px;">
+                {it.name}
+              </div>
+              <p style="margin:0; font-size:12.5px; line-height:1.5; color:var(--fg-2);">{it.desc}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px; display:flex; gap:64px; flex-wrap:wrap; align-items:flex-start;">
+      <div style="flex:1 1 460px; min-width:360px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+          // identity &amp; audit
+        </div>
+        <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; line-height:1.12; color:var(--fg); max-width:18ch;">
+          Federation-ready identity. Audit as a conformance requirement.
+        </h2>
+        <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:52ch;">
+          Scopes at every level, an IdP-agnostic Principal claims contract, and an on-behalf-of
+          model with scope-pinned containment. &ldquo;What did the agent do, as whom, when&rdquo; is
+          answerable by <em style="font-style:normal; color:var(--fg);">any</em> conformant
+          implementation &mdash; because AuditEvent is normative, not an add-on.
+        </p>
+        <a
+          href="/identity-audit"
+          class="hb-accent"
+          style="display:inline-flex; align-items:center; gap:9px; margin-top:28px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg); border:1px solid var(--border-strong); border-radius:8px; padding:12px 17px; background:var(--bg-2);"
+          ><span style="width:5px; height:5px; border-radius:50%; background:var(--accent);"></span
+          >Identity &amp; Audit <span style="color:var(--fg-3);">&rarr;</span></a
+        >
+      </div>
+      <div style="flex:1 1 400px; min-width:340px;">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.8; background:var(--bg-3); border:1px solid var(--border); border-radius:12px; padding:22px 24px; color:var(--fg-2); overflow-x:auto;">
+          <div>
+            <span style="color:var(--accent);">AuditEvent</span>
+            <span style="color:var(--fg-3);">&#123;</span>
+            <span style="color:var(--fg-3);">// normative &mdash; required to conform</span>
+          </div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">ts</span>: <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882Z"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">actor</span>: <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>, <span style="color:var(--fg-3);">// acting for the user</span></div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">action</span>: <span style="color:var(--fg-2);">"conversation.migrate"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">target</span>: <span style="color:var(--fg-2);">"conv_7Q2f"</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">session</span>: <span style="color:var(--fg-3);">&#123;</span> <span style="color:var(--fg);">from</span>: <span style="color:var(--fg-2);">"sess_a"</span>, <span style="color:var(--fg);">to</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">&#125;</span>,</div>
+          <div style="padding-left:18px;"><span style="color:var(--fg);">result</span>: <span style="color:var(--accent);">"ok"</span></div>
+          <div><span style="color:var(--fg-3);">&#125;</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 100px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // conformance
+      </div>
+      <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:34px; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+          Three ways to conform. One kit to prove it.
+        </h2>
+        <a href="/conformance" class="hl-accent" style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);"
+          >All levels &rarr;</a
+        >
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:12px; padding:24px 24px 26px; background:var(--bg-2);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:13px;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); border:1px solid var(--accent-line); border-radius:5px; padding:2px 7px;">L1</span
+            ><span style="font-size:16px; font-weight:600; color:var(--fg);">Client</span>
+          </div>
+          <p style="margin:0; font-size:13.5px; line-height:1.55; color:var(--fg-2);">
+            Speaks OASP to a server: publish, send, stream, and follows migrations without dropping
+            the thread.
+          </p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:24px 24px 26px; background:var(--bg-2);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:13px;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); border:1px solid var(--accent-line); border-radius:5px; padding:2px 7px;">L2</span
+            ><span style="font-size:16px; font-weight:600; color:var(--fg);">Server</span>
+          </div>
+          <p style="margin:0; font-size:13.5px; line-height:1.55; color:var(--fg-2);">
+            Hosts Conversations &amp; Sessions, implements migrate and drain, and <span style="color:var(--fg);">MUST</span> emit AuditEvents.
+          </p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:24px 24px 26px; background:var(--bg-2);">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:13px;">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); border:1px solid var(--accent-line); border-radius:5px; padding:2px 7px;">L3</span
+            ><span style="font-size:16px; font-weight:600; color:var(--fg);">Adapter</span>
+          </div>
+          <p style="margin:0; font-size:13.5px; line-height:1.55; color:var(--fg-2);">
+            Bridges a non-OASP runtime into OASP, mapping native sessions onto OASP Sessions.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:0 0 96px;">
+    <div style="border-top:1px solid var(--border); padding-top:64px;">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.12em; color:var(--accent); margin-bottom:16px;">
+        // implementations
+      </div>
+      <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:34px; flex-wrap:wrap;">
+        <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
+          Loom is the reference. The standard invites the rest.
+        </h2>
+        <a href="/implementations" class="hl-accent" style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);"
+          >All implementations &rarr;</a
+        >
+      </div>
+      <div style="display:flex; gap:16px; flex-wrap:wrap;">
+        <div style="flex:1 1 440px; min-width:340px; border:1px solid var(--border); border-radius:12px; padding:28px 30px; background:var(--bg-2);">
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+            <span style="font-size:19px; font-weight:700; color:var(--fg);">Loom</span
+            ><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); background:var(--accent-dim); border:1px solid var(--accent-line); border-radius:999px; padding:3px 10px;">reference server</span>
+          </div>
+          <p style="margin:0 0 18px; font-size:14.5px; line-height:1.6; color:var(--fg-2);">
+            Loom implements OASP. It is the production system OASP was extracted from &mdash; the
+            standard is what Loom already had to be. Apache-2.0.
+          </p>
+          <div style="display:flex; gap:18px; font-family:'IBM Plex Mono',monospace; font-size:13px;">
+            <a href="https://github.com/oasp-dev/oasp-standard" target="_blank" rel="noopener" class="hl" style="color:var(--fg-2);"
+              >Repository <span style="color:var(--fg-3);">&#8599;</span></a
+            ><a href={SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-2);"
+              >Docs <span style="color:var(--fg-3);">&#8599;</span></a
+            >
+          </div>
+        </div>
+        <div style="flex:1 1 440px; min-width:340px; border:1px dashed var(--border-strong); border-radius:12px; padding:28px 30px; background:transparent;">
+          <div style="font-size:19px; font-weight:700; color:var(--fg); margin-bottom:14px;">Implement OASP</div>
+          <p style="margin:0 0 18px; font-size:14.5px; line-height:1.6; color:var(--fg-2);">
+            Build a Client, Server, or Adapter. Run the conformance kit. List your implementation
+            here &mdash; the ecosystem is meant to be more than one vendor.
+          </p>
+          <a
+            href="/implementations"
+            class="hb-accent"
+            style="display:inline-flex; align-items:center; gap:9px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg); border:1px solid var(--border-strong); border-radius:8px; padding:11px 16px;"
+            ><span style="width:5px; height:5px; border-radius:50%; background:var(--accent);"></span
+            >Start with the spec <span style="color:var(--fg-3);">&rarr;</span></a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

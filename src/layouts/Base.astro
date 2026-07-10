@@ -1,0 +1,70 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: 'standard' | 'identity-audit' | 'conformance' | 'implementations' | null;
+}
+
+const {
+  title,
+  description = 'OASP — the Open Agent Session Protocol. A vendor-neutral open standard for agent conversations that outlive their execution context, with first-class identity and audit.',
+  active = null,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    {/* Set the theme before first paint to avoid a flash of the wrong theme. */}
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('oasp-theme') || 'dark';
+          if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div style="min-height:100vh; background:var(--bg); color:var(--fg);">
+      <Header active={active} />
+      <main style="max-width:1224px; margin:0 auto; padding:0 48px;">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+
+    {/* Theme toggle: flip data-theme and persist the choice. */}
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest && e.target.closest('[data-theme-toggle]');
+        if (!btn) return;
+        var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        var next = isLight ? 'dark' : 'light';
+        try {
+          if (next === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          else document.documentElement.removeAttribute('data-theme');
+          localStorage.setItem('oasp-theme', next);
+        } catch (e2) {}
+      });
+    </script>
+  </body>
+</html>

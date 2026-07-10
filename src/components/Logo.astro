@@ -1,0 +1,24 @@
+---
+/**
+ * OASP wordmark: a 5-line "session lines / two ticks" glyph plus the OASP
+ * text. Reproduced from the design brief. `fontSize` controls only the
+ * wordmark text; the glyph geometry is fixed.
+ */
+interface Props {
+  fontSize?: number;
+  /** header uses a slight letter-spacing on the wordmark; footer does not */
+  tracked?: boolean;
+}
+const { fontSize = 17, tracked = false } = Astro.props;
+---
+
+<span style="position:relative; display:inline-block; width:24px; height:17px;">
+  <span style="position:absolute; left:0; right:0; top:2px; height:1.5px; background:var(--accent);"></span>
+  <span style="position:absolute; left:0; right:0; top:7.5px; height:1.5px; background:var(--fg-3);"></span>
+  <span style="position:absolute; left:0; right:0; top:13px; height:1.5px; background:var(--accent);"></span>
+  <span style="position:absolute; top:-1px; bottom:-1px; left:7px; width:1.5px; background:var(--fg);"></span>
+  <span style="position:absolute; top:-1px; bottom:-1px; left:16px; width:1.5px; background:var(--fg);"></span>
+</span><span
+  style={`font-weight:700; font-size:${fontSize}px; color:var(--fg);${tracked ? ' letter-spacing:0.02em;' : ''}`}
+  >OASP</span
+>
