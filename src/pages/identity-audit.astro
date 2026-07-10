@@ -1,6 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 
+const SCHEMAS_BASE = 'https://github.com/oasp-dev/oasp-standard/blob/main/packages/schemas/src';
+const PRINCIPAL_SCHEMA_URL = `${SCHEMAS_BASE}/resources/principal.ts`;
+const CREDENTIAL_SCHEMA_URL = `${SCHEMAS_BASE}/resources/credential.ts`;
+const AUDIT_EVENT_SCHEMA_URL = `${SCHEMAS_BASE}/resources/audit-event.ts`;
+const CONTAINMENT_SPEC_URL =
+  'https://github.com/oasp-dev/oasp-standard/blob/main/docs/spec/scope-and-identity.md#on-behalf-of-and-scope-pinning-the-containment-rule';
+
 const scopeRows = [
   { name: 'tenant', values: ['acme'] },
   { name: 'workspace', values: ['field-ops'] },
@@ -11,48 +18,51 @@ const scopeRows = [
 
 const principalCode = `
 <div><span style="color:var(--accent);">Principal</span> <span style="color:var(--fg-3);">{</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:  <span style="color:var(--fg-2);">"prn_9x4"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">sub</span>: <span style="color:var(--fg-2);">"user:alc"</span>, <span style="color:var(--fg-3);">// IdP-agnostic subject</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">scopes</span>: <span style="color:var(--fg-3);">{</span></div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">tenant</span>:    <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"acme"</span><span style="color:var(--fg-3);">]</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">workspace</span>: <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"field-ops"</span><span style="color:var(--fg-3);">]</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">user</span>:      <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"alc"</span><span style="color:var(--fg-3);">]</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">group</span>:     <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"dispatch"</span>, <span style="color:var(--fg-2);">"supervisors"</span><span style="color:var(--fg-3);">]</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">role</span>:      <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"operator"</span><span style="color:var(--fg-3);">]</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:       <span style="color:var(--fg-2);">"prn_9x4"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">kind</span>:     <span style="color:var(--fg-2);">"user"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">identity</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// OIDC-mappable, IdP-agnostic</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">subject</span>:     <span style="color:var(--fg-2);">"user:alc"</span>, <span style="color:var(--fg-3);">// &rarr; OIDC "sub"</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">issuer</span>:      <span style="color:var(--fg-2);">"https://idp.acme.example"</span>, <span style="color:var(--fg-3);">// &rarr; OIDC "iss"</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">displayName</span>: <span style="color:var(--fg-2);">"A. Crane"</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">email</span>:       <span style="color:var(--fg-2);">"alc@acme.example"</span></div>
 <div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">claims</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// OIDC-mappable</span></div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">iss</span>:            <span style="color:var(--fg-2);">"https://idp.acme.example"</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">email_verified</span>: <span style="color:var(--accent);">true</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">scopeMemberships</span>: <span style="color:var(--fg-3);">[</span> <span style="color:var(--fg-3);">// array of { level, id } &mdash; not a levels object</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"tenant"</span>,    <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"acme"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"workspace"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"field-ops"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"group"</span>,     <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"dispatch"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"role"</span>,      <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"operator"</span> <span style="color:var(--fg-3);">}</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg-3);">]</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">roles</span>: <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"operator"</span><span style="color:var(--fg-3);">]</span> <span style="color:var(--fg-3);">// independent of scope membership</span></div>
 <div><span style="color:var(--fg-3);">}</span></div>`;
 
 const credentialCode = `
 <div><span style="color:var(--accent);">Credential</span> <span style="color:var(--fg-3);">{</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">principal</span>:  <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>, <span style="color:var(--fg-3);">// acting for the user</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">containment</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// cannot exceed</span></div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">tenant</span>:    <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"acme"</span><span style="color:var(--fg-3);">]</span>,</div>
-<div style="padding-left:36px;"><span style="color:var(--fg);">workspace</span>: <span style="color:var(--fg-3);">[</span><span style="color:var(--fg-2);">"field-ops"</span><span style="color:var(--fg-3);">]</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">expires</span>: <span style="color:var(--fg-2);">"2026-07-09T18:22:00Z"</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:            <span style="color:var(--fg-2);">"cred_7fk2"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">provider</span>:      <span style="color:var(--fg-2);">"anthropic"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">vaultId</span>:       <span style="color:var(--fg-2);">"vault_ref_88c1"</span>, <span style="color:var(--fg-3);">// never the secret itself</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">mcpServerUrl</span>: <span style="color:var(--fg-2);">"https://mcp.acme.example/field-ops"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">scope</span>:         <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"workspace"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"field-ops"</span> <span style="color:var(--fg-3);">}</span>, <span style="color:var(--fg-3);">// the containment pin</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>:    <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">kind</span>: <span style="color:var(--fg-2);">"user"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"prn_9x4"</span> <span style="color:var(--fg-3);">}</span></div>
 <div><span style="color:var(--fg-3);">}</span></div>`;
 
 const auditCode = `
-<div><span style="color:var(--accent);">AuditEvent</span> <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// normative</span></div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:         <span style="color:var(--fg-2);">"aud_04b9"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">ts</span>:         <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882Z"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">actor</span>:      <span style="color:var(--fg-2);">"prn_agent_31"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-2);">"prn_9x4"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">action</span>:     <span style="color:var(--fg-2);">"conversation.migrate"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">target</span>:     <span style="color:var(--fg-2);">"conv_7Q2f"</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">session</span>:    <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">from</span>: <span style="color:var(--fg-2);">"sess_a"</span>, <span style="color:var(--fg);">to</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">}</span>,</div>
-<div style="padding-left:18px;"><span style="color:var(--fg);">result</span>:     <span style="color:var(--accent);">"ok"</span></div>
+<div><span style="color:var(--accent);">AuditEvent</span> <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg-3);">// docs/spec/audit.md &mdash; normative shape</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">id</span>:      <span style="color:var(--fg-2);">"aud_04b9"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">who</span>:     <span style="color:var(--fg-3);">{</span></div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">principal</span>:   <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">kind</span>: <span style="color:var(--fg-2);">"agent"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"prn_agent_31"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:36px;"><span style="color:var(--fg);">onBehalfOf</span>: <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">kind</span>: <span style="color:var(--fg-2);">"user"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"prn_9x4"</span> <span style="color:var(--fg-3);">}</span></div>
+<div style="padding-left:18px;"><span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">what</span>:    <span style="color:var(--fg-2);">"migrate"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">scope</span>:   <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">level</span>: <span style="color:var(--fg-2);">"workspace"</span>, <span style="color:var(--fg);">id</span>: <span style="color:var(--fg-2);">"field-ops"</span> <span style="color:var(--fg-3);">}</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">when</span>:    <span style="color:var(--fg-2);">"2026-07-09T17:04:12.882+12:00"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">outcome</span>: <span style="color:var(--accent);">"success"</span>,</div>
+<div style="padding-left:18px;"><span style="color:var(--fg);">refs</span>:    <span style="color:var(--fg-3);">{</span> <span style="color:var(--fg);">conversationId</span>: <span style="color:var(--fg-2);">"conv_7Q2f"</span>, <span style="color:var(--fg);">sessionId</span>: <span style="color:var(--fg-2);">"sess_b"</span> <span style="color:var(--fg-3);">}</span></div>
 <div><span style="color:var(--fg-3);">}</span></div>`;
 
 const codeBoxStyle =
   "font-family:'IBM Plex Mono',monospace; font-size:12.5px; line-height:1.8; background:var(--bg-3); border:1px solid var(--border); border-radius:12px; padding:22px 24px; color:var(--fg-2); overflow-x:auto;";
 
-const auditPills = ['actor', 'on-behalf-of', 'action', 'target', 'session lineage', 'timestamp'];
+const auditPills = ['who.principal', 'who.onBehalfOf', 'what', 'scope', 'refs', 'when'];
 ---
 
 <Base title="OASP — Identity & Audit" active="identity-audit">
@@ -162,6 +172,9 @@ const auditPills = ['actor', 'on-behalf-of', 'action', 'target', 'session lineag
         </div>
         <div style="flex:1 1 440px; min-width:380px;">
           <div style={codeBoxStyle} set:html={principalCode} />
+          <p style="margin:10px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+            Field-accurate to <a href={PRINCIPAL_SCHEMA_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">principal.ts</a>
+          </p>
         </div>
       </div>
     </div>
@@ -199,11 +212,17 @@ const auditPills = ['actor', 'on-behalf-of', 'action', 'target', 'session lineag
           <div style="display:flex; align-items:center; gap:10px; margin-top:22px; padding-top:18px; border-top:1px dashed var(--accent-line); flex-wrap:wrap;">
             <span style="font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--fg-3);">&#10007;</span>
             <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-3); text-decoration:line-through;">workspace = finance</span>
-            <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2);">denied &mdash; exceeds containment</span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--fg-2);">out of bounds &mdash; outside the pinned scope</span>
           </div>
+          <p style="margin:16px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:10.5px; line-height:1.5; color:var(--fg-3);">
+            Conceptual illustration of the <a href={CONTAINMENT_SPEC_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">containment rule</a> &mdash; a spec MUST. No negative-authorization conformance test exists yet, so this is not a captured enforcement result.
+          </p>
         </div>
         <div style="flex:1 1 400px; min-width:340px;">
           <div style={codeBoxStyle + ' height:100%;'} set:html={credentialCode} />
+          <p style="margin:10px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+            Field-accurate to <a href={CREDENTIAL_SCHEMA_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">credential.ts</a>
+          </p>
         </div>
       </div>
     </div>
@@ -240,6 +259,9 @@ const auditPills = ['actor', 'on-behalf-of', 'action', 'target', 'session lineag
         </div>
         <div style="flex:1 1 420px; min-width:360px;">
           <div style={codeBoxStyle} set:html={auditCode} />
+          <p style="margin:10px 2px 0; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--fg-3);">
+            Field-accurate to <a href={AUDIT_EVENT_SCHEMA_URL} target="_blank" rel="noopener" class="hl" style="color:var(--fg-3);">audit-event.ts</a>
+          </p>
         </div>
       </div>
     </div>
