@@ -59,10 +59,10 @@ const resources = [
 
 const interactions = [
   { name: 'publish', desc: 'Open a Conversation on a Deployment.' },
+  { name: 'send', desc: 'Append an Event to the active Session.' },
+  { name: 'stream', desc: 'Read Events as they append.' },
   { name: 'migrate', desc: 'Upgrade to a new Session; lineage preserved.' },
   { name: 'drain', desc: 'Retire a Session; finish in-flight work.' },
-  { name: 'stream', desc: 'Read Events as they append.' },
-  { name: 'send', desc: 'Append an Event to the active Session.' },
 ];
 ---
 
@@ -116,18 +116,10 @@ const interactions = [
           >Read the spec <span style="color:var(--fg-3);">&#8599;</span></a
         >
         <a
-          href={SCHEMAS_URL}
-          target="_blank"
-          rel="noopener"
-          class="hb-strong"
-          style="display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg-2); border:1px solid var(--border); border-radius:8px; padding:13px 17px;"
-          >View schemas <span style="color:var(--fg-3);">&#8599;</span></a
-        >
-        <a
           href="/standard"
           class="hb-strong"
           style="display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:13.5px; color:var(--fg-2); border:1px solid var(--border); border-radius:8px; padding:13px 17px;"
-          >The Standard <span style="color:var(--fg-3);">&rarr;</span></a
+          >The standard, explained <span style="color:var(--fg-3);">&rarr;</span></a
         >
       </div>
     </div>
@@ -248,8 +240,8 @@ const interactions = [
           Federation-ready identity. Audit as a conformance requirement.
         </h2>
         <p style="margin:20px 0 0; font-size:16px; line-height:1.62; color:var(--fg-2); max-width:52ch;">
-          Scopes at every level, an IdP-agnostic Principal claims contract, and an on-behalf-of
-          model with scope-pinned containment. &ldquo;What did the agent do, as whom, when&rdquo; is
+          OASP defines scopes at every level, an IdP-agnostic claims contract for Principals, and
+          an on-behalf-of model with scope-pinned containment. &ldquo;What did the agent do, as whom, when&rdquo; is
           answerable by <em style="font-style:normal; color:var(--fg);">any</em> conformant
           implementation &mdash; because AuditEvent is normative, not an add-on.
         </p>
@@ -340,7 +332,7 @@ const interactions = [
       </div>
       <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:34px; flex-wrap:wrap;">
         <h2 style="margin:0; font-size:33px; font-weight:700; letter-spacing:-0.015em; color:var(--fg);">
-          Loom is the reference. The standard invites the rest.
+          The standard came first. Loom follows as the reference.
         </h2>
         <a href="/implementations" class="hl-accent" style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--fg);"
           >All implementations &rarr;</a
@@ -350,11 +342,12 @@ const interactions = [
         <div style="flex:1 1 440px; min-width:340px; border:1px solid var(--border); border-radius:12px; padding:28px 30px; background:var(--bg-2);">
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
             <span style="font-size:19px; font-weight:700; color:var(--fg);">Loom</span
-            ><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); background:var(--accent-dim); border:1px solid var(--accent-line); border-radius:999px; padding:3px 10px;">reference server</span>
+            ><span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent); background:var(--accent-dim); border:1px solid var(--accent-line); border-radius:999px; padding:3px 10px;">reference server &middot; in progress</span>
           </div>
           <p style="margin:0 0 18px; font-size:14.5px; line-height:1.6; color:var(--fg-2);">
-            Loom implements OASP. It is the production system OASP was extracted from &mdash; the
-            standard is what Loom already had to be. Apache-2.0.
+            Loom is the gateway OASP was written for. Partway through building it, the
+            durable-conversation layer kept turning into protocol rather than product &mdash; so the
+            standard shipped first. Loom follows as its reference server. Apache-2.0.
           </p>
           <div style="display:flex; gap:18px; font-family:'IBM Plex Mono',monospace; font-size:13px;">
             <a href="https://github.com/oasp-dev/oasp-standard" target="_blank" rel="noopener" class="hl" style="color:var(--fg-2);"
